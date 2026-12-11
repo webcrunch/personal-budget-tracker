@@ -1,6 +1,8 @@
 services:
   api:
     image: passwordnotsafe/budget-api:latest
+    # Back after a server reboot or a crash; stays down only when stopped by hand.
+    restart: unless-stopped
     # Healthy when the API's /health answers 200.
     # Checked every 2 s while starting: Traefik routes nothing to a container until its first
     # check passes.
@@ -46,6 +48,8 @@ services:
 
   frontend_react:
     image: passwordnotsafe/budget-frontend:latest
+    # Back after a server reboot or a crash; stays down only when stopped by hand.
+    restart: unless-stopped
     # Healthy when nginx serves the app.
     # Checked every 2 s while starting: Traefik routes nothing to a container until its first
     # check passes.
@@ -66,6 +70,10 @@ services:
       - "traefik.http.routers.budget-ui.tls.certresolver=myresolver"
       - "traefik.http.routers.budget-ui.priority=10"
       - "traefik.http.services.budget-ui.loadbalancer.server.port=80"
+
+  # The database too: without a restart policy it stays down after a server reboot.
+  db:
+    restart: unless-stopped
 
 networks:
   traefik-net:
